@@ -1,0 +1,226 @@
+/* 전체 페이지 초기화 및 화면 중앙 배치 설정 */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  background-color: #141824;
+  overflow: hidden;
+  font-family: "Courier New", Courier, monospace;
+}
+
+/* 게임 캔버스를 뷰포트 정중앙에 배치하는 래퍼 */
+.game-wrapper {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+/* 16:9 비율을 유지하면서 화면 크기에 맞게 반응형으로 조절되는 프레임 */
+.game-frame {
+  position: relative;
+  width: min(100%, calc((100vh - 32px) * 16 / 9));
+  aspect-ratio: 16 / 9;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 4px solid #2b3248;
+  border-radius: 6px;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.55);
+  background-color: #5c94fc;
+  overflow: hidden;
+}
+
+/* 픽셀 아트 그래픽이 흐려지지 않도록 보간(anti-aliasing) 비활성화 */
+#game-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  image-rendering: -moz-crisp-edges;
+  image-rendering: -webkit-crisp-edges;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+/* 게임 상태별 UI 오버레이 공통 스타일 */
+.ui-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background-color: rgba(15, 19, 30, 0.58);
+  z-index: 10;
+}
+
+.ui-overlay.hidden {
+  display: none;
+}
+
+.ui-card {
+  width: min(90%, 480px);
+  padding: 22px 26px;
+  background-color: #1d2236;
+  border: 4px solid #ffdf4f;
+  box-shadow: 6px 6px 0 rgba(10, 12, 20, 0.85);
+  color: #ffffff;
+  text-align: center;
+}
+
+.clear-card {
+  border-color: #58d448;
+}
+
+.gameover-card {
+  border-color: #ff4d4d;
+}
+
+.ui-subtitle {
+  font-size: clamp(10px, 1.3vw, 13px);
+  letter-spacing: 2px;
+  color: #a9b7d6;
+  margin-bottom: 6px;
+}
+
+.ui-title {
+  font-size: clamp(20px, 2.8vw, 30px);
+  font-weight: 900;
+  color: #ffdf4f;
+  text-shadow: 3px 3px 0 #c85a17;
+  margin-bottom: 10px;
+}
+
+.ui-heading {
+  font-size: clamp(22px, 3vw, 32px);
+  font-weight: 900;
+  margin-bottom: 14px;
+}
+
+.paused-heading {
+  color: #ffdf4f;
+}
+
+.clear-heading {
+  color: #58d448;
+}
+
+.gameover-heading {
+  color: #ff6b6b;
+}
+
+.ui-highscore {
+  font-size: clamp(12px, 1.5vw, 15px);
+  color: #ffdf4f;
+  margin-bottom: 14px;
+}
+
+.ui-desc {
+  font-size: clamp(12px, 1.4vw, 14px);
+  color: #d0daf0;
+  margin-bottom: 18px;
+  line-height: 1.5;
+}
+
+.result-stats {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 18px;
+  font-size: clamp(14px, 1.7vw, 17px);
+}
+
+.controls-box {
+  margin-top: 16px;
+  padding: 12px 14px;
+  background-color: rgba(12, 15, 26, 0.72);
+  border: 2px solid #3c4668;
+  text-align: left;
+}
+
+.controls-box h2 {
+  font-size: clamp(12px, 1.4vw, 14px);
+  color: #5ce1d4;
+  margin-bottom: 8px;
+  text-align: center;
+}
+
+.controls-box ul {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: clamp(11px, 1.3vw, 13px);
+}
+
+.controls-box li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  color: #e4ecff;
+}
+
+.controls-box li span:first-child {
+  color: #ffdf4f;
+  font-weight: bold;
+}
+
+.btn-group {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+/* 픽셀 아트 버튼 스타일 */
+.pixel-btn {
+  display: inline-block;
+  padding: 11px 24px;
+  font-family: "Courier New", Courier, monospace;
+  font-size: clamp(13px, 1.6vw, 16px);
+  font-weight: 900;
+  letter-spacing: 0.5px;
+  color: #1d2236;
+  border: 3px solid #ffffff;
+  box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.2), 0 4px 0 #0f131f;
+  cursor: pointer;
+  transition: transform 0.08s ease, filter 0.12s ease;
+}
+
+.pixel-btn:hover {
+  filter: brightness(1.1);
+  transform: translateY(-2px);
+  box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.2), 0 6px 0 #0f131f;
+}
+
+.pixel-btn:active {
+  transform: translateY(2px);
+  box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.2), 0 2px 0 #0f131f;
+}
+
+.pixel-btn:focus-visible {
+  outline: 3px solid #5ce1d4;
+  outline-offset: 2px;
+}
+
+.primary-btn {
+  background-color: #ffdf4f;
+}
+
+.secondary-btn {
+  background-color: #7a859e;
+  color: #ffffff;
+}
+
+.danger-btn {
+  background-color: #ff6b6b;
+  color: #ffffff;
+}
